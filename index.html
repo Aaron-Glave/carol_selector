@@ -36,13 +36,29 @@ pre {
     vertical-align: middle;
     margin-right: 8px;
 }
+#selectedImage {
+    
+}
+body {
+    background-color: #349beb;
+}
 </style>
 </head>
 <body>
-
 <div id="setUp" style="display: none;">
 <button id="debug_button" onclick="DebugLocalStorage(myItemsRemaining)" style="display: none;">Debug Local Storage</button>
 <button onclick="startGame(myItemsRemaining, itemsPulled)">Start drawing random items, 1 at a time.</button><br/>
+<h2>How to acquire links for images</h2>
+<b>Option 1: Use a picture stored in Google Drive</b></br>
+<p>Since this process involves a lot of copy-pasting, it may be helpful to open Google Drive in a separate tag. Here are the steps:</p>
+<ol>
+<li>Go to <a href="https://drive.google.com/">drive.google.com</a> and sign in.</li>
+<li>Click New → File upload and choose your picture. By default, you can find it in your <u>My Drive</u> folder.</li>
+<li>Click the picture once to select it, then right-click it and click Share.</li>
+<li>Under General access, change "Restricted" to Anyone with the link. Leave the role as Viewer.</li>
+<li>Click Copy link, then click Done. You can also copy the picture's URL by clicking on the picture again, right-clicking it to open its menu, and selecting <u>Copy Link</u> in the <u>Share</u> menu.</li>
+<li>Come back to this page, click Add image beside your item, and press Command (⌘) + V to paste the link. Click OK.</li>
+</ol>
 <p style="margin-block: 0px">Enter your list of items here.</p>
 <div id="itemList"></div>
 <input id="newText" placeholder="Describe an item"
@@ -52,15 +68,14 @@ pre {
 
 <div id="playGame" style="display: block;">
 <pre><button onclick="myPull(start_string, myItemsRemaining, itemsPulled)">Select an item.</button></pre>
-<pre style="font-size: 125%" id="selectedItem"></pre>
-<img id="selectedImage" style="display:none; max-width:400px;" alt="">
-<div>
+<pre style="font-size: 125%; color: #37d437" id="selectedItem"></pre>
+<img id="selectedImage" style="display:none; height: 450px; width: auto;" alt="">
+
 <button id="btnListSoFar" onclick="ItemsRemaining.showListSoFar(itemsPulled)">Show items already drawn</button>
 <button id="btnHideList" style="display: none" onclick="ItemsRemaining.hideListSoFar()">Hide the list of items you drew.</button>
+<button onclick="reset_pick('Select an item.', myItemsRemaining, itemsPulled)">Edit Item List</button>
 <div id="listSoFarContainer" style="display: none">
 <div id="listSoFar"></div>
-</div>
-<button onclick="reset_pick('Select an item.', myItemsRemaining, itemsPulled)">Edit Item List</button>
 </div>
 </div>
 </body>
