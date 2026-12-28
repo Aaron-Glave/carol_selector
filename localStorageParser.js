@@ -1,83 +1,121 @@
 function DebugLocalStorage(passedList) {
-    setLocalStorage();
     console.log(localStorage);
     passedList.loadItems();
     console.log(passedList);
 }
 
-/** Imports the list of available items to the "inputItems" box.*/
-function showLocalStorage() {
-    //console.log("Showing local storage");
-    
-    let n = 1, listContents = "";
-    while(true) {
-        let item_in_list = localStorage.getItem(n);
-        if(item_in_list === null) break;
-        listContents += item_in_list + "\r\n";
-        n++;
-    }
-    //At the end of loop, n is the number of the items in the list plus one.
-    const title = "You have a list of " + String(n-1) + " items."
-    //console.log(title);
-    document.getElementById("inputItems").textContent = listContents + title;
+/* ---------- Setup list: state and storage ---------- */
+
+const editableItems = [];   // Item objects shown in the setup list
+
+function saveItems() {
+    localStorage.clear();
+    editableItems.forEach((item, i) => localStorage.setItem(i + 1, JSON.stringify(item)));
 }
 
-/** Parses your "inputItems" element, adding lines to your localStorage*/
-function setLocalStorage() {
-    localStorage.clear();
-    let itemCount = 0;
-    const textArea = document.getElementById("inputItems");
-    //console.log("Text area value:\n" + textArea.value);
-    const lines = textArea.value;
-    //alert(lines)
-    lines.split(/\r?\n/).forEach((line) => {
-        if(line.trim().length > 0) {
-            itemCount++;
-            localStorage.setItem(itemCount, line);
+function loadItemsFromStorage() {
+    editableItems.length = 0;
+    let n = 1, raw = null;
+    while ((raw = localStorage.getItem(n)) !== null) {
+        editableItems.push(Item.fromStored(raw));
+        n++;
+    }
+}
+
+/* ---------- Setup list: rendering and editing ---------- */
+
+function renderItems(container, items, editable) {
+    container.replaceChildren();
+    items.forEach(item => {
+        const row = document.createElement('div');
+        row.id = `item-${item.id}`;
+        row.className = 'itemRow';
+
+        if (item.imageUrl) {
+            const img = document.createElement('img');
+            img.src = item.imageUrl;
+            img.alt = item.text;
+            img.width = 60;
+            row.append(img);
         }
+
+        const label = document.createElement('span');
+        label.textContent = item.text;   // textContent, not innerHTML: safe for any typed text
+        row.append(label);
+
+        if (editable) {
+            const imgBtn = document.createElement('button');
+            imgBtn.textContent = item.imageUrl ? 'Change image' : 'Add image';
+            imgBtn.onclick = () => addImageTo(item.id);
+
+            const delBtn = document.createElement('button');
+            delBtn.textContent = 'Remove';
+            delBtn.onclick = () => removeItem(item.id);
+
+            row.append(' ', imgBtn, ' ', delBtn);
+        }
+        container.append(row);
     });
 }
 
-function starting_input() {
-    //alert("Loaded");
-    let n = 1, listContents = "";
-    while(true) {
-        let item_in_list = localStorage.getItem(n);
-        if(item_in_list === null) break;
-        listContents += item_in_list + "\n";
-        n++;
-    }
-    document.getElementById("inputItems").value = listContents;
+function refreshSetupList() {
+    renderItems(document.getElementById('itemList'), editableItems, true);
+    saveItems();
 }
+
+function addTextItem() {
+    const box = document.getElementById('newText');
+    try {
+        editableItems.push(new Item(box.value));
+    } catch (e) {
+        alert(e.message);
+        return;
+    }
+    box.value = '';
+    box.focus();
+    refreshSetupList();
+}
+
+async function addImageTo(id) {
+    const link = prompt('Paste the image address (Google Drive share link or any image URL):');
+    if (!link) return;
+    const url = normalizeImageUrl(link);
+    if (!url || !(await imageLoads(url))) {
+        alert('That image could not be loaded. Check the link, and that a Drive file is shared with "Anyone with the link".');
+        return;
+    }
+    const i = editableItems.findIndex(item => item.id === id);
+    editableItems[i] = editableItems[i].withImage(url);
+    refreshSetupList();
+}
+
+function removeItem(id) {
+    const i = editableItems.findIndex(item => item.id === id);
+    editableItems.splice(i, 1);
+    refreshSetupList();
+}
+
+/* ---------- Game flow ---------- */
 
 function hideSetup() {
     document.getElementById("setUp").style.display = "none";
 }
 
-/** Loads items into local storage and starts the game.
-    @param {ItemsRemainig} itemsRemainig
-//*/
+/** Starts the game from the saved list of items. */
 function startGame(itemsRemainig, itemsPulled) {
-    //console.log("Starting game.");
     itemsRemainig.resetItems();
     itemsPulled.resetItems();
-    //itemsRemainig.loadItems();
-    setLocalStorage(itemsRemainig);
     itemsRemainig.loadItems();
-    //console.log(itemsRemainig);
-    //Set up the entry screen so that it will properly display when you reset the game. Maybe we don't need to do that?
-    //showLocalStorage(itemsRemaining);
     document.getElementById("setUp").style.display = "none";
     document.getElementById("playGame").style.display = "block";
 }
 
 function reset_pick(start_string, myItemsRemaining, itemsPulled) {
-    //console.log(myItemsRemaining);
     hideListSoFar();
     document.getElementById("setUp").style.display = "block";
     document.getElementById("playGame").style.display = "none";
     document.getElementById("selectedItem").textContent = start_string;
-    //console.log("Reset to "+start_string)
+    document.getElementById("selectedImage").style.display = "none";
 }
 
 function isListSoFarVisible() {
@@ -93,26 +131,33 @@ function myPull(start_string, myItemsRemaining, itemsPulled) {
     if(listSoFarContainer.style.display === "block") {
         listSoFarContainer.style.display = "none";
     }
-    
+
     const pulled_item = myItemsRemaining.takeOne();
-    //console.log("Test returning complex item", pulled_item)
     if(pulled_item !== null) {
-        document.getElementById("selectedItem").textContent = pulled_item.value;
+        const item = pulled_item.value;
+        document.getElementById("selectedItem").textContent = item.text;
+        const img = document.getElementById("selectedImage");
+        if (item.imageUrl) {
+            img.src = item.imageUrl;
+            img.style.display = "block";
+        } else {
+            img.style.display = "none";
+        }
         itemsPulled.addOne(pulled_item);
-        //console.log(itemsPulled);
     } else {
         alert("You drew every item.\nHit OK to edit the list of items or restart the game.");
         reset_pick(start_string, myItemsRemaining, itemsPulled);
     }
 }
 
-/** Display a popup with all the items you've pulled. */
+/** Show the items you've pulled so far. */
 function showListSoFar(itemsPulled) {
-    let itemList = itemsPulled.listOfAll();
-    document.getElementById("listSoFar").textContent = itemList;
+    renderItems(document.getElementById("listSoFar"), [...itemsPulled.gameItems.values()], false);
     getListSoFarContainer().style.display = "block";
+    document.getElementById("btnListSoFar").style.display = "none";
 }
 
 function hideListSoFar() {
     getListSoFarContainer().style.display = "none";
+    document.getElementById("btnListSoFar").style.display = "";
 }

@@ -5,24 +5,19 @@ class ItemsRemaining {
     constructor () {
         this.gameItems = new Map();
     }
-    
-    //*
+
     getRemaining() {
         return this.#remaining;
     }
-    // */
-    
+
     listOfAll() {
-        const listLength = itemsPulled.getRemaining();
         let message = 'You pulled ' + this.#remaining + ' items:\r\n';
-        for (const value of this.gameItems.values()) {
-            message += value + '\r\n';
+        for (const item of this.gameItems.values()) {
+            message += item.text + '\r\n';
         }
         return message;
     }
-    
-    
-    
+
     /** Randomly selects an item from the map, removes it from the map, and returns it. */
     takeOne() {
         if(this.gameItems.size === 0) {
@@ -30,36 +25,33 @@ class ItemsRemaining {
         }
         const remainingItems = [...this.gameItems.keys()];
         const selectedIndex = remainingItems[Math.floor(Math.random() * remainingItems.length)];
-        const selectedString = this.gameItems.get(selectedIndex);
+        const selectedItem = this.gameItems.get(selectedIndex);
         this.gameItems.delete(selectedIndex);
-        //Debug and list remaning items
         this.#remaining--;
         console.log(`${this.#remaining} left.`);
-        return {key: selectedIndex, value: selectedString};
+        return {key: selectedIndex, value: selectedItem};
     }
-    
+
     addOne({key, value}) {
         if(this.gameItems.has(key) == false) {
-            //Maybe I I need #
             this.#remaining++;
         }
         this.gameItems.set(key, value);
     }
-    
+
     /** Loads the container of items from localStorage.*/
     loadItems() {
         let n = 1; //The loop runs from [1...count inclusive]
         let itemToAdd = localStorage.getItem(n);
         while(itemToAdd !== null) {
-            //console.log(`Adding item ${n}: ${itemToAdd}`);
-            this.gameItems.set(Number(n), itemToAdd);
+            this.gameItems.set(Number(n), Item.fromStored(itemToAdd));
             n++;
             itemToAdd = localStorage.getItem(n);
         }
         //n is 1 more than the number of items you have.
         this.#remaining = n-1;
     }
-    
+
     resetItems() {
         this.gameItems.clear();
         this.#remaining = 0;
