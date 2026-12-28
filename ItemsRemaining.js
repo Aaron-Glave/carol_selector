@@ -6,8 +6,6 @@ class ItemsRemaining {
         this.gameItems = new Map();
     }
     
-    //* TODO: Do I need these?
-    
     //*
     getRemaining() {
         return this.#remaining;

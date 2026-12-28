@@ -7,7 +7,7 @@ Private Mode Errors: Avoid crashes or silent failures by wrapping your localStor
 See https://support.apple.com/guide/safari/enable-cookies-ibrw850f6c51/mac and make sure you allow cookies when you run this!-->
 <script>
 const start_string = "Hit the button above to begin."
-const debugging = false;
+const debugging = true;
 const myItemsRemaining = constructNewList(), itemsPulled = constructNewList();
 window.addEventListener('DOMContentLoaded', () => {
     /* If we access localStorage too early, Safari may fail to load localStorage.
@@ -38,10 +38,10 @@ pre {
 </style>
 </head>
 <body>
-
-
 <div id="setUp" style = "display: none;">
 <pre id="items"></pre>
+<h1>Instructions</h1>
+<b>#</b>
 <button id="debug_button" onclick="DebugLocalStorage(myItemsRemaining)" style="display: none;">Debug Local Storage</button>
 <button onclick="startGame(myItemsRemaining, itemsPulled)">Start drawing random items, 1 at a time.</button><br/>
 <p style="margin-block: 0px">Enter your list of items here.</p>
