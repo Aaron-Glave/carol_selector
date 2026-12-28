@@ -22,8 +22,7 @@ function loadItemsFromStorage() {
     }
 }
 
-/* ---------- Setup list: rendering and editing ---------- */
-
+/*  Setup list: rendering and editing. */
 function renderItems(container, items, editable) {
     container.replaceChildren();
     items.forEach(item => {
@@ -101,7 +100,8 @@ function hideSetup() {
     document.getElementById("setUp").style.display = "none";
 }
 
-/** Starts the game from the saved list of items. */
+/** Starts the game from the saved list of items. 
+    Note that the class ItemsRemaining must be loaded before these functions are loaded.*/
 function startGame(itemsRemainig, itemsPulled) {
     itemsRemainig.resetItems();
     itemsPulled.resetItems();
@@ -111,7 +111,7 @@ function startGame(itemsRemainig, itemsPulled) {
 }
 
 function reset_pick(start_string, myItemsRemaining, itemsPulled) {
-    hideListSoFar();
+    ItemsRemaining.hideListSoFar();
     document.getElementById("setUp").style.display = "block";
     document.getElementById("playGame").style.display = "none";
     document.getElementById("selectedItem").textContent = start_string;
@@ -127,10 +127,7 @@ function getListSoFarContainer() {
 }
 
 function myPull(start_string, myItemsRemaining, itemsPulled) {
-    const listSoFarContainer = getListSoFarContainer();
-    if(listSoFarContainer.style.display === "block") {
-        listSoFarContainer.style.display = "none";
-    }
+    ItemsRemaining.hideListSoFar();
 
     const pulled_item = myItemsRemaining.takeOne();
     if(pulled_item !== null) {
@@ -151,13 +148,16 @@ function myPull(start_string, myItemsRemaining, itemsPulled) {
 }
 
 /** Show the items you've pulled so far. */
+/*
 function showListSoFar(itemsPulled) {
     renderItems(document.getElementById("listSoFar"), [...itemsPulled.gameItems.values()], false);
     getListSoFarContainer().style.display = "block";
     document.getElementById("btnListSoFar").style.display = "none";
+    document.getElementById("btnHideList").style.display = "";
 }
 
 function hideListSoFar() {
     getListSoFarContainer().style.display = "none";
     document.getElementById("btnListSoFar").style.display = "";
-}
+    document.getElementById("btnHideList").style.display = "none";
+} // */

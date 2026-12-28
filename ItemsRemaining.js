@@ -51,6 +51,26 @@ class ItemsRemaining {
         //n is 1 more than the number of items you have.
         this.#remaining = n-1;
     }
+    
+    static constructNewList() {
+        const newList = new ItemsRemaining();
+        return newList;
+    }
+    
+    /** Show the items you've pulled so far. */
+    static showListSoFar(itemsPulled) {
+        renderItems(document.getElementById("listSoFar"), [...itemsPulled.gameItems.values()], false);
+        getListSoFarContainer().style.display = "block";
+        document.getElementById("btnListSoFar").style.display = "none";
+        document.getElementById("btnHideList").style.display = "";
+    }
+
+    /** Hide the list of items you've pulled so far. */
+    static hideListSoFar() {
+        getListSoFarContainer().style.display = "none";
+        document.getElementById("btnListSoFar").style.display = "";
+        document.getElementById("btnHideList").style.display = "none";
+    }
 
     resetItems() {
         this.gameItems.clear();
@@ -58,7 +78,4 @@ class ItemsRemaining {
     }
 }
 
-function constructNewList() {
-    const newList = new ItemsRemaining();
-    return newList;
-}
+

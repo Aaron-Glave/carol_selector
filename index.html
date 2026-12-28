@@ -10,7 +10,7 @@ See https://support.apple.com/guide/safari/enable-cookies-ibrw850f6c51/mac and m
 <script>
 const start_string = "Hit the button above to begin."
 const debugging = false;
-const myItemsRemaining = constructNewList(), itemsPulled = constructNewList();
+const myItemsRemaining = ItemsRemaining.constructNewList(), itemsPulled = ItemsRemaining.constructNewList();
 window.addEventListener('DOMContentLoaded', () => {
     /* If we access localStorage too early, Safari may fail to load localStorage.
        See https://fschopp.github.io/safari-local-storage-bug/ */
@@ -55,10 +55,10 @@ pre {
 <pre style="font-size: 125%" id="selectedItem"></pre>
 <img id="selectedImage" style="display:none; max-width:400px;" alt="">
 <div>
-<button id="btnListSoFar" onclick="showListSoFar(itemsPulled)">Show items already drawn</button>
+<button id="btnListSoFar" onclick="ItemsRemaining.showListSoFar(itemsPulled)">Show items already drawn</button>
+<button id="btnHideList" style="display: none" onclick="ItemsRemaining.hideListSoFar()">Hide the list of items you drew.</button>
 <div id="listSoFarContainer" style="display: none">
 <div id="listSoFar"></div>
-<button onclick="hideListSoFar()">Hide the list of items you drew.</button>
 </div>
 <button onclick="reset_pick('Select an item.', myItemsRemaining, itemsPulled)">Edit Item List</button>
 </div>
