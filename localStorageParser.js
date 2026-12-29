@@ -6,7 +6,9 @@ function DebugLocalStorage(passedList) {
 
 /* ---------- Setup list: state and storage ---------- */
 
-const editableItems = [];   // Item objects shown in the setup list
+/* Item objects shown in the setup list.
+ * Use editableItems.findIndex(item => item.id === id) to find an item from its index. */
+const editableItems = [];
 
 function saveItems() {
     localStorage.clear();
@@ -23,8 +25,15 @@ function loadItemsFromStorage() {
 }
 
 /*  Setup list: rendering and editing. */
+
+/* Renders the items in your editable list.
+ * Arguments:
+ * container: HTMLElement. The element the rows are built into.
+ * items: Item[]. An array of Item objects, one row each. 
+ * editable: boolean. If true, each row gets "Edit label text", "Add image"/"Change image" and "Remove" buttons. If false, rows are display-only.*/
 function renderItems(container, items, editable) {
     container.replaceChildren();
+    
     items.forEach(item => {
         const row = document.createElement('div');
         row.id = `item-${item.id}`;
@@ -44,6 +53,10 @@ function renderItems(container, items, editable) {
         row.append(label);
 
         if (editable) {
+            const textBtn = document.createElement('button');
+            textBtn.textContent = 'Edit label text';
+            textBtn.onclick = () => updateText(item.id);
+            
             const imgBtn = document.createElement('button');
             imgBtn.textContent = item.imageUrl ? 'Change image' : 'Add image';
             imgBtn.onclick = () => addImageTo(item.id);
@@ -52,21 +65,20 @@ function renderItems(container, items, editable) {
             delBtn.textContent = 'Remove';
             delBtn.onclick = () => removeItem(item.id);
 
-            row.append(' ', imgBtn, ' ', delBtn);
+            row.append(' ', textBtn, ' ', imgBtn, ' ', delBtn);
         }
         container.append(row);
     });
 }
 
+// Redraws the list, fills the textarea, and saves to localStorage
 function refreshSetupList() {
+    document.getElementById('devTools').value = editableItems.map(item => item.toLine()).join('\n');
     renderItems(document.getElementById('itemList'), editableItems, true);
     saveItems();
 }
 
-/* TODO: Add a function to add bulk items when playing in debug mode.
- * The items should be listed in a text box that is only visible if the debug variable is True.
- * Expected string format: <nonempty_text>(|imageURL)?
- * // */
+/* Adds a new iten to your list with a given name. */
 function addTextItem() {
     const box = document.getElementById('newText');
     try {
@@ -91,6 +103,18 @@ async function addImageTo(id) {
     const i = editableItems.findIndex(item => item.id === id);
     editableItems[i] = editableItems[i].withImage(url);
     refreshSetupList();
+}
+
+async function updateText(id) {
+    const newText = prompt('New label: ');
+    const i = editableItems.findIndex(item => item.id === id);
+    //The Item objects are constants. TODO make a withNewText method on Items.
+    try {
+        editableItems[i] = editableItems[i].withNewText(newText);
+        refreshSetupList();
+    } catch (e) {
+        alert(e.message);
+    }
 }
 
 function removeItem(id) {
@@ -149,5 +173,28 @@ function myPull(start_string, myItemsRemaining, itemsPulled) {
     } else {
         alert("You drew every item.\nHit OK to edit the list of items or restart the game.");
         reset_pick(start_string, myItemsRemaining, itemsPulled);
+    }
+}
+
+function loadItemsFromText(text) {
+    const newItems = [];
+    text.split(/\r?\n/).forEach((line, i) => {
+        if (line.trim() === '') return;
+        try {
+            newItems.push(Item.fromString(line));
+        } catch (e) {
+            throw new Error(`Line ${i + 1}: ${e.message}`);
+        }
+    });
+    editableItems.length = 0;
+    editableItems.push(...newItems);
+    refreshSetupList();
+}
+
+function loadItemsFromTextArea() {
+    try {
+        loadItemsFromText(document.getElementById('itemsText').value);
+    } catch (e) {
+        alert(e.message);   // or console.error(e) if you prefer
     }
 }
