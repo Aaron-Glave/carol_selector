@@ -1,0 +1,31 @@
+body {
+    background-color: #349beb;
+}
+
+pre {
+    font-family: Arial, sans-serif
+}
+
+.itemRow {
+    margin: 4px 0;
+}
+
+.itemRow img {
+    vertical-align: middle;
+    margin-right: 8px;
+}
+
+.shiny-green {
+    color: #37d437;
+}
+
+.auto-expand {
+  field-sizing: content;
+  line-height: 1.5;      /* Defines the height of 1 row */
+  min-height: 3lh;       /* Minimum of 3 rows of text */
+  max-height: 50lh;      /* Optional: stops expanding at 10 rows */
+  padding: 8px;
+  box-sizing: border-box;
+  width: 40ch;
+  resize: none;
+}

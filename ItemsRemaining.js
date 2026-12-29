@@ -52,6 +52,18 @@ class ItemsRemaining {
         this.#remaining = n-1;
     }
     
+    /** Replaces the contents with items parsed from text (one per line). Throws if any line is invalid. */
+    loadItemsFromText(text) {
+        const newItems = text
+            .split(/\r?\n/)
+            .filter(line => line.trim() !== "")
+            .map(line => Item.fromString(line));   // throws before anything changes
+
+        this.resetItems();
+        newItems.forEach((item, i) => this.addOne({ key: i + 1, value: item }));
+        //TODO: Don't I have to load these into localStorage?
+    }
+    
     static constructNewList() {
         const newList = new ItemsRemaining();
         return newList;
@@ -77,5 +89,3 @@ class ItemsRemaining {
         this.#remaining = 0;
     }
 }
-
-

@@ -1,6 +1,6 @@
 <head>
 <script src="./ImageLinks.js"></script>
-<script src="./SingleItem.js"></script>
+<script src="./Item.js"></script>
 <script src="./ItemsRemaining.js"></script>
 <script src="./localStorageParser.js"></script>
 <!--Troubleshooting Storage Issues
@@ -8,6 +8,11 @@ Check Settings: localStorage is tied to cookie permissions; ensure cookies are n
 Private Mode Errors: Avoid crashes or silent failures by wrapping your localStorage calls in a try...catch block to handle exceptions when in Private Browsing mode.
 See https://support.apple.com/guide/safari/enable-cookies-ibrw850f6c51/mac and make sure you allow cookies when you run this!-->
 <script>
+function enableDebugging() {
+    document.getElementById("debug_button").style.display = "inline-block";
+    document.getElementById("devTools").style.display = "block";
+}
+
 const start_string = "Hit the button above to begin."
 const debugging = false;
 const myItemsRemaining = ItemsRemaining.constructNewList(), itemsPulled = ItemsRemaining.constructNewList();
@@ -19,30 +24,13 @@ window.addEventListener('DOMContentLoaded', () => {
         loadItemsFromStorage();
         refreshSetupList();
         if(debugging) {
-            document.getElementById("debug_button").style.display = "inline-block";
+            enableDebugging();
         }
         document.getElementById("selectedItem").textContent = start_string;
     }, 50);
 });
 </script>
-<style>
-pre {
-    font-family: Arial, sans-serif
-}
-.itemRow {
-    margin: 4px 0;
-}
-.itemRow img {
-    vertical-align: middle;
-    margin-right: 8px;
-}
-.shiny-green {
-    color: #37d437;
-}
-body {
-    background-color: #349beb;
-}
-</style>
+<link rel="stylesheet" href="./styles.css">
 </head>
 <body>
 <div id="setUp" style="display: none;">
@@ -68,6 +56,12 @@ body {
 <li>Click "<u>Copy link</u>", then click "<u>Done</u>". You can also copy the picture's URL by clicking on the picture again, right-clicking it to open its menu, and selecting "<u>Copy Link</u>" in the "<u>Share</u>" menu.</li>
 <li>Come back to this page, click "<u>Add image</u>" beside your item, and press <u>Command (⌘) + V</u> to paste the link. Click OK.</li>
 </ol>
+
+<div id="devTools" style="display: none;">
+<!-- rows="8" cols="40"  -->
+<textarea id="itemsText" class="auto-expand" placeholder="One item per line. Optional image: name|imageUrl"></textarea><br/>
+<button onclick="loadItemsFromTextArea()">Load items from text</button>
+</div>
 
 <p style="margin-block: 0px">Enter your list of items here.</p>
 <div id="itemList"></div>
