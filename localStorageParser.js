@@ -63,6 +63,10 @@ function refreshSetupList() {
     saveItems();
 }
 
+/* TODO: Add a function to add bulk items when playing in debug mode.
+ * The items should be listed in a text box that is only visible if the debug variable is True.
+ * Expected string format: <nonempty_text>(|imageURL)?
+ * // */
 function addTextItem() {
     const box = document.getElementById('newText');
     try {
@@ -147,18 +151,3 @@ function myPull(start_string, myItemsRemaining, itemsPulled) {
         reset_pick(start_string, myItemsRemaining, itemsPulled);
     }
 }
-
-/** Show the items you've pulled so far. */
-/*
-function showListSoFar(itemsPulled) {
-    renderItems(document.getElementById("listSoFar"), [...itemsPulled.gameItems.values()], false);
-    getListSoFarContainer().style.display = "block";
-    document.getElementById("btnListSoFar").style.display = "none";
-    document.getElementById("btnHideList").style.display = "";
-}
-
-function hideListSoFar() {
-    getListSoFarContainer().style.display = "none";
-    document.getElementById("btnListSoFar").style.display = "";
-    document.getElementById("btnHideList").style.display = "none";
-} // */
