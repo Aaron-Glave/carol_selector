@@ -26,6 +26,6 @@ pre {
   max-height: 50lh;      /* Optional: stops expanding at 10 rows */
   padding: 8px;
   box-sizing: border-box;
-  width: 40ch;
+  width: 52ch;
   resize: none;
 }
