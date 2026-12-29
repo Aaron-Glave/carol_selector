@@ -29,6 +29,7 @@ function renderItems(container, items, editable) {
         const row = document.createElement('div');
         row.id = `item-${item.id}`;
         row.className = 'itemRow';
+        row.classList.add('shiny-green');
 
         if (item.imageUrl) {
             const img = document.createElement('img');
